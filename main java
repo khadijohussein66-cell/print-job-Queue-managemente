@@ -1,0 +1,288 @@
+import java.util.Scanner;
+
+class PrintJob {
+    String jobId;
+    String studentName;
+    String documentName;
+    int pages;
+
+    PrintJob(String jobId, String studentName,
+             String documentName, int pages) {
+
+        if (studentName == null || studentName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Student name is required.");
+        }
+
+        if (documentName == null || documentName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Document name is required.");
+        }
+
+        if (pages <= 0) {
+            throw new IllegalArgumentException("Pages must be positive.");
+        }
+
+        this.jobId = jobId;
+        this.studentName = studentName;
+        this.documentName = documentName;
+        this.pages = pages;
+    }
+
+    public String toString() {
+        return "Job ID: " + jobId +
+               " | Student: " + studentName +
+               " | Document: " + documentName +
+               " | Pages: " + pages;
+    }
+}
+
+class CircularArrayQueue {
+
+    private PrintJob[] queue;
+    private int front;
+    private int count;
+    private int nextId;
+
+    CircularArrayQueue() {
+        queue = new PrintJob[4];
+        front = 0;
+        count = 0;
+        nextId = 101;
+    }
+
+    public int size() {
+        return count;
+    }
+
+    public boolean isEmpty() {
+        return count == 0;
+    }
+
+    public boolean isFull() {
+        return count == queue.length;
+    }
+
+    public int capacity() {
+        return queue.length;
+    }
+
+    public int rearIndex() {
+        if (isEmpty()) {
+            return -1;
+        }
+        return (front + count - 1) % queue.length;
+    }
+
+    public void enqueue(String student, String document, int pages) {
+
+        PrintJob job = new PrintJob(
+            "J" + nextId,
+            student,
+            document,
+            pages
+        );
+
+        if (isFull()) {
+            expandCapacity();
+        }
+
+        int rear = (front + count) % queue.length;
+
+        queue[rear] = job;
+        count++;
+        nextId++;
+
+        System.out.println("Added successfully: " + job.jobId);
+    }
+
+    public PrintJob dequeue() {
+
+        if (isEmpty()) {
+            System.out.println("Queue is empty. No job to print.");
+            return null;
+        }
+
+        PrintJob removedJob = queue[front];
+
+        queue[front] = null;
+        front = (front + 1) % queue.length;
+        count--;
+
+        if (count == 0) {
+            front = 0;
+        }
+
+        System.out.println("Printing completed: " + removedJob.jobId);
+
+        return removedJob;
+    }
+
+    public void displayAll() {
+
+        if (isEmpty()) {
+            System.out.println("No waiting print jobs.");
+            return;
+        }
+
+        System.out.println("\n--- PRINT JOB QUEUE ---");
+
+        for (int i = 0; i < count; i++) {
+            int index = (front + i) % queue.length;
+            System.out.println(queue[index]);
+        }
+    }
+
+    public void expandCapacity() {
+
+        PrintJob[] newQueue = new PrintJob[queue.length * 2];
+
+        for (int i = 0; i < count; i++) {
+            int index = (front + i) % queue.length;
+            newQueue[i] = queue[index];
+        }
+
+        queue = newQueue;
+        front = 0;
+
+        System.out.println("Capacity expanded to: " + queue.length);
+    }
+
+    public void showStatus() {
+        System.out.println("Size: " + size());
+        System.out.println("Capacity: " + capacity());
+        System.out.println("Front index: " + front);
+        System.out.println("Rear index: " + rearIndex());
+        System.out.println("Is Empty: " + isEmpty());
+        System.out.println("Is Full: " + isFull());
+    }
+}
+
+public class Main {
+
+    static void printLine() {
+        System.out.println("--------------------------------------");
+    }
+
+    public static void main(String[] args) {
+
+        Scanner input = new Scanner(System.in);
+
+        CircularArrayQueue q = new CircularArrayQueue();
+
+        System.out.println("======================================");
+        System.out.println("     PRINT JOB QUEUE MANAGEMENT");
+        System.out.println("       CIRCULAR ARRAY QUEUE");
+        System.out.println("======================================");
+
+        // STEP 1
+        printLine();
+        System.out.println("STEP 1: CHECK NEW QUEUE");
+
+        q.showStatus();
+        q.dequeue();
+
+        // STEP 2
+        printLine();
+        System.out.println("STEP 2: ENQUEUE J101 - J104");
+
+        q.enqueue("Warsame", "Assignment.docx", 5);
+        q.enqueue("Ahmed", "Report.pdf", 3);
+        q.enqueue("Amina", "Research.docx", 8);
+        q.enqueue("Fatima", "Project.pdf", 4);
+
+        q.showStatus();
+
+        // STEP 3
+        printLine();
+        System.out.println("STEP 3: DEQUEUE TWICE");
+
+        q.dequeue();
+        q.dequeue();
+
+        q.showStatus();
+
+        // STEP 4
+        printLine();
+        System.out.println("STEP 4: ENQUEUE J105 AND J106");
+
+        q.enqueue("Hassan", "Notes.pdf", 6);
+        q.enqueue("Maryan", "Homework.docx", 2);
+
+        q.showStatus();
+        q.displayAll();
+
+        // STEP 5
+        printLine();
+        System.out.println("STEP 5: ENQUEUE J107");
+
+        q.enqueue("Khadijo", "Final.pdf", 10);
+
+        q.showStatus();
+        q.displayAll();
+
+        // STEP 6
+        printLine();
+        System.out.println("STEP 6: DISPLAY AND DEQUEUE ALL");
+
+        q.displayAll();
+
+        while (!q.isEmpty()) {
+            q.dequeue();
+        }
+
+        q.showStatus();
+
+        // STEP 7
+        printLine();
+        System.out.println("STEP 7: TEST EXPAND CAPACITY");
+
+        CircularArrayQueue testQueue = new CircularArrayQueue();
+
+        testQueue.enqueue("Student A", "FileA.pdf", 2);
+        testQueue.enqueue("Student B", "FileB.docx", 4);
+
+        System.out.println("Before expansion:");
+        testQueue.showStatus();
+
+        testQueue.expandCapacity();
+
+        System.out.println("After expansion:");
+        testQueue.showStatus();
+        testQueue.displayAll();
+
+        printLine();
+        System.out.println("ALL SEVEN TESTS COMPLETED SUCCESSFULLY!");
+
+        // INTERACTIVE USER INPUT
+        System.out.println("\n--- NEW PRINT JOB REGISTRATION ---");
+
+        while (true) {
+
+            System.out.print("\nEnter student name (or exit): ");
+            String student = input.nextLine();
+
+            if (student.equalsIgnoreCase("exit")) {
+                break;
+            }
+
+            System.out.print("Enter document name: ");
+            String document = input.nextLine();
+
+            System.out.print("Enter number of pages: ");
+
+            try {
+                int pages = Integer.parseInt(input.nextLine());
+
+                q.enqueue(student, document, pages);
+                q.displayAll();
+
+            } catch (NumberFormatException e) {
+                System.out.println("Error: Enter a whole number.");
+            } catch (IllegalArgumentException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+
+        input.close();
+        System.out.println("Program closed successfully.");
+    }
+}
